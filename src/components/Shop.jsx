@@ -306,10 +306,10 @@ export default function Shop() {
                 {/* Customer Details Form */}
                 <div className="space-y-3 pt-2 border-t border-gray-100">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label htmlFor="campo-shop1" className="block text-xs font-bold text-gray-700 mb-1">
                       {t('shop', 'nameLabel')}
                     </label>
-                    <input
+                    <input id="campo-shop1"
                       type="text"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
@@ -319,10 +319,10 @@ export default function Shop() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label htmlFor="campo-shop2" className="block text-xs font-bold text-gray-700 mb-1">
                       {t('shop', 'notesLabel')}
                     </label>
-                    <input
+                    <input id="campo-shop2"
                       type="text"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}

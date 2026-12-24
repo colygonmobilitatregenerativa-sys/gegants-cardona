@@ -141,10 +141,10 @@ export default function JoinUsForm() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform1" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'name')} *
                     </label>
-                    <input
+                    <input id="campo-joinusform1"
                       type="text"
                       required
                       placeholder={lang === 'en' ? 'e.g. John Smith' : lang === 'es' ? 'Ej. Juan Soler' : 'Ex. Jordi Soler'}
@@ -154,10 +154,10 @@ export default function JoinUsForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform2" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'email')} *
                     </label>
-                    <input
+                    <input id="campo-joinusform2"
                       type="email"
                       required
                       placeholder={t('contact', 'emailPlaceholder')}
@@ -170,10 +170,10 @@ export default function JoinUsForm() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform3" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'phone')}
                     </label>
-                    <input
+                    <input id="campo-joinusform3"
                       type="tel"
                       placeholder={t('contact', 'phonePlaceholder')}
                       value={formData.phone}
@@ -182,10 +182,10 @@ export default function JoinUsForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform4" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'role')}
                     </label>
-                    <select
+                    <select id="campo-joinusform4"
                       value={formData.role}
                       onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-cardona-burgundy focus:border-transparent text-sm bg-white"
@@ -201,10 +201,10 @@ export default function JoinUsForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                  <label htmlFor="campo-joinusform5" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                     {t('contact', 'message')}
                   </label>
-                  <textarea
+                  <textarea id="campo-joinusform5"
                     rows={4}
                     placeholder={
                       lang === 'es'
