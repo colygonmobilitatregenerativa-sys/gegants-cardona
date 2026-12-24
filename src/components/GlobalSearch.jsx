@@ -21,6 +21,7 @@ import { figuresData } from '../data/figures';
 import { shopProducts } from '../data/shopProducts';
 import { timelineData } from '../data/history';
 import { eventsData } from '../data/events';
+import { separa } from '../services/calendarService';
 
 // Normalize string for accent-insensitive search
 const normalize = (str) => {
@@ -292,7 +293,7 @@ export default function GlobalSearch() {
     });
 
     // 5. Events / Agenda
-    eventsData.forEach((evt) => {
+    separa(eventsData).propers.forEach((evt) => {
       items.push({
         id: `event-${evt.id}`,
         category: 'events',

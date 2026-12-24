@@ -1,0 +1,57 @@
+# ============================================================
+# VIGÍA — revisión periódica con Claude. Solo avisa: no cambia nada.
+#
+# Comprobaciones fijas (librerías, web, velocidad, tareas de GitHub) y, después,
+# Claude lee los cambios y repasa a fondo una zona distinta cada vez. Lo que
+# encuentra queda en una incidencia con casillas y llega al panel.
+#
+# Secretos: HQ_WEBHOOK_URL, HQ_WEBHOOK_SECRET y CLAUDE_CODE_OAUTH_TOKEN
+# (se crea con «claude setup-token» y usa tu plan de Claude: no hace falta
+# clave de API de pago por uso). Sin él, solo hace lo fijo y lo dice.
+# ============================================================
+name: Vigía
+
+on:
+  schedule:
+    - cron: "17 5 * * 6"   # sábado: cada aplicación, un día (todas gastan del mismo plan de Claude)
+  workflow_dispatch:
+    inputs:
+      zona:
+        description: "Zona a repasar"
+        type: choice
+        options: [la que toque, seguridad, datos, pantallas, servicios]
+
+concurrency:
+  group: vigia
+
+permissions:
+  contents: read
+  actions: read   # ver si otras tareas están fallando
+  issues: write   # su lista de pendientes
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # para ver los cambios desde la última vez
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar Claude Code
+        continue-on-error: true   # sin él, lo fijo se revisa igual y el informe lo dice
+        run: npm install --global --silent @anthropic-ai/claude-code@2.1.352
+      - name: Revisar y avisar al panel
+        env:
+          PROJECT_SLUG: gegants-cardona
+          PRODUCTION_URL: https://gegants-cardona.vercel.app
+          VIGIA_AREA: ${{ inputs.zona }}
+          VIGIA_MODEL: ${{ vars.VIGIA_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          HQ_WEBHOOK_URL: ${{ secrets.HQ_WEBHOOK_URL }}
+          HQ_WEBHOOK_SECRET: ${{ secrets.HQ_WEBHOOK_SECRET }}
+        run: node .github/scripts/vigia.mjs

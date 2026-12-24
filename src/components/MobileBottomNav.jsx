@@ -207,7 +207,7 @@ export default function MobileBottomNav() {
             <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
               <div className="flex items-center gap-3">
                 <img
-                  src="./images/escut-cardona.png"
+                  src="./images/escut-256.webp"
                   alt="Escut de Cardona"
                   className="w-7 h-9 object-contain drop-shadow"
                 />

@@ -3,7 +3,7 @@ import { eventsData } from '../data/events';
 import { Calendar, Clock, MapPin, Sparkles, Filter, ChevronRight, Users2, Mail, CalendarPlus, CheckCircle2, RefreshCw, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { downloadIcsFile, openGoogleCalendar } from '../utils/calendar';
-import { loadCalendarEvents } from '../services/calendarService';
+import { loadCalendarEvents, properaFestaMajor, separa } from '../services/calendarService';
 import { CALENDAR_CONFIG } from '../config/calendarConfig';
 
 export default function EventsCalendar() {
@@ -42,9 +42,12 @@ export default function EventsCalendar() {
     { id: 'sortides', label: t('calendar', 'filterSortides') },
   ];
 
-  const filteredEvents = activeFilter === 'all'
-    ? events
-    : events.filter(e => e.category === activeFilter);
+  const { propers, passats } = separa(activeFilter === 'all' ? events : events.filter((e) => e.category === activeFilter));
+  const festaMajor = properaFestaMajor();
+  const llistes = [
+    { id: 'propers', events: propers },
+    { id: 'passats', events: passats.slice(0, 6), titol: t('calendar', 'pastTitle') },
+  ].filter((l) => l.events.length > 0);
 
   return (
     <section id="calendari" className="py-24 bg-cardona-sand relative">
@@ -95,7 +98,7 @@ export default function EventsCalendar() {
               {t('calendar', 'bannerTag')}
             </span>
             <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-cardona-goldLight">
-              {t('calendar', 'bannerTitle')}
+              {t('calendar', 'bannerTitle')} {festaMajor.any}
             </h3>
             <p className="text-sm text-amber-100/90 max-w-xl">
               {t('calendar', 'bannerText')}
@@ -104,11 +107,11 @@ export default function EventsCalendar() {
             <div className="pt-2 flex flex-wrap gap-2.5">
               <button
                 onClick={() => downloadIcsFile({
-                  title: loc({ ca: 'Festa Major de Cardona 2026', es: 'Fiesta Mayor de Cardona 2026', en: 'Cardona Major Festival 2026' }),
+                  title: `${t('calendar', 'bannerTitle')} ${festaMajor.any}`,
                   description: loc({ ca: 'Ball de Gegants a la plaça, cercavila i tradició festiva.', es: 'Baile de Gigantes en la plaza, pasacalles y tradición festiva.', en: 'Giant dances in the town square and festive parade.' }),
                   location: 'Cardona (Bages, Catalunya)',
-                  startDate: '20260912T100000Z',
-                  endDate: '20260915T220000Z'
+                  startDate: festaMajor.startDate,
+                  endDate: festaMajor.endDate
                 })}
                 className="px-4 py-2 rounded-xl bg-cardona-gold hover:bg-cardona-goldLight text-cardona-burgundyDark font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm active:scale-95 cursor-pointer"
               >
@@ -117,11 +120,11 @@ export default function EventsCalendar() {
               </button>
               <button
                 onClick={() => openGoogleCalendar({
-                  title: loc({ ca: 'Festa Major de Cardona 2026', es: 'Fiesta Mayor de Cardona 2026', en: 'Cardona Major Festival 2026' }),
+                  title: `${t('calendar', 'bannerTitle')} ${festaMajor.any}`,
                   description: loc({ ca: 'Ball de Gegants a la plaça, cercavila i tradició festiva.', es: 'Baile de Gigantes en la plaza, pasacalles y tradición festiva.', en: 'Giant dances in the town square and festive parade.' }),
                   location: 'Cardona (Bages, Catalunya)',
-                  startDate: '20260912T100000Z',
-                  endDate: '20260915T220000Z'
+                  startDate: festaMajor.startDate,
+                  endDate: festaMajor.endDate
                 })}
                 className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
               >
@@ -134,9 +137,9 @@ export default function EventsCalendar() {
             <span className="text-xs text-amber-200 uppercase tracking-widest block font-medium">
               {t('calendar', 'centralDays')}
             </span>
-            <span className="font-serif text-3xl font-black text-cardona-gold block">12-15</span>
+            <span className="font-serif text-3xl font-black text-cardona-gold block">{festaMajor.dies}</span>
             <span className="text-xs text-white font-medium">
-              {t('calendar', 'monthYear')}
+              {t('calendar', 'monthYear')} {festaMajor.any}
             </span>
           </div>
         </div>
@@ -233,9 +236,15 @@ export default function EventsCalendar() {
               ))}
             </div>
 
-            {/* Events List */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-16">
-              {filteredEvents.map((evt) => (
+            {/* El que ha de venir i, a sota, el que ja s'ha fet */}
+            {propers.length === 0 && !isLoading && (
+              <p className="max-w-2xl mx-auto mb-10 p-5 rounded-2xl bg-white border border-cardona-gold/40 text-center text-sm text-gray-700">{t('calendar', 'noneUpcoming')}</p>
+            )}
+            {llistes.map((llista) => (
+            <React.Fragment key={llista.id}>
+            {llista.titol && <h3 className="text-center font-serif text-2xl font-bold text-cardona-burgundyDark mb-6">{llista.titol}</h3>}
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-16 ${llista.id === 'passats' ? 'opacity-75' : ''}`}>
+              {llista.events.map((evt) => (
                 <div
                   key={evt.id}
                   className={`p-6 rounded-2xl bg-white shadow-md hover:shadow-xl transition-all duration-300 border flex flex-col justify-between ${
@@ -277,15 +286,14 @@ export default function EventsCalendar() {
                     </div>
                   </div>
 
-                  {/* Event Calendar Export Action */}
-                  <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between gap-2">
+                  {llista.id === 'propers' && <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between gap-2">
                     <button
                       onClick={() => downloadIcsFile({
                         title: loc(evt.title),
                         description: loc(evt.description),
                         location: loc(evt.location),
-                        startDate: evt.startDate || '20260912T100000Z',
-                        endDate: evt.endDate || '20260912T200000Z'
+                        startDate: evt.startDate,
+                        endDate: evt.endDate || evt.startDate
                       })}
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-cardona-burgundy hover:text-cardona-burgundyDark transition-colors active:scale-95 cursor-pointer"
                       title={t('calendar', 'appleCal')}
@@ -298,17 +306,19 @@ export default function EventsCalendar() {
                         title: loc(evt.title),
                         description: loc(evt.description),
                         location: loc(evt.location),
-                        startDate: evt.startDate || '20260912T100000Z',
-                        endDate: evt.endDate || '20260912T200000Z'
+                        startDate: evt.startDate,
+                        endDate: evt.endDate || evt.startDate
                       })}
                       className="text-[11px] text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                     >
                       Google Cal ↗
                     </button>
-                  </div>
+                  </div>}
                 </div>
               ))}
             </div>
+            </React.Fragment>
+            ))}
 
             {/* Google Calendar sync status footer */}
             <div className="mt-2 mb-14 text-center px-4">

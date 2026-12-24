@@ -3,9 +3,9 @@ import { ShoppingBag, Plus, Minus, Trash2, CheckCircle2, X, Sparkles, Heart, Mes
 import { useLanguage } from '../context/LanguageContext';
 import { useCart } from '../context/CartContext';
 import { shopProducts } from '../data/shopProducts';
+import { COLLA_WHATSAPP_PHONE } from '../config/contacte';
 
 // Contactes oficials de la Colla per a comandes i xarxes
-const COLLA_WHATSAPP_PHONE = '34630037870';
 const COLLA_INSTAGRAM_DM = 'https://ig.me/m/gegantscardona';
 const COLLA_INSTAGRAM_URL = 'https://www.instagram.com/gegantscardona';
 
@@ -78,14 +78,8 @@ export default function Shop() {
     const text = generateOrderText();
     const url = `https://wa.me/${COLLA_WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
+    // La cistella no es buida sola: potser la persona tanca el WhatsApp sense enviar res
     setOrderComplete(true);
-    setTimeout(() => {
-      setCart([]);
-      setOrderComplete(false);
-      setIsCartOpen(false);
-      setCustomerName('');
-      setNotes('');
-    }, 3500);
   };
 
   const handleInstagramCheckout = async () => {
@@ -362,6 +356,17 @@ export default function Shop() {
                   <div className="p-3.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-2 mb-3 animate-fadeIn">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <span>{t('shop', 'orderSuccess')}</span>
+                    <button
+                      onClick={() => {
+                        setCart([]);
+                        setOrderComplete(false);
+                        setIsCartOpen(false);
+                        setNotes('');
+                      }}
+                      className="underline shrink-0"
+                    >
+                      {t('shop', 'emptyAfterOrder')}
+                    </button>
                   </div>
                 )}
 

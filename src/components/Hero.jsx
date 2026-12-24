@@ -36,7 +36,7 @@ export default function Hero() {
               })}
             >
               <img
-                src="./images/escut-cardona.png"
+                src="./images/escut-256.webp"
                 alt={loc({
                   ca: 'Escut Històric de Cardona - Senatvs Popvliqve Cardonensis Insignia',
                   es: 'Escudo Histórico de Cardona - Senatvs Popvliqve Cardonensis Insignia',
