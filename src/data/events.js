@@ -1,6 +1,8 @@
 export const eventsData = [
   {
     id: 1,
+    startDate: '20260912T100000Z',
+    endDate: '20260915T220000Z',
     title: {
       ca: 'Festa Major de Cardona 2026 - Gran Ballada de Gegants',
       es: 'Fiesta Mayor de Cardona 2026 - Gran Baile de Gigantes',
@@ -36,6 +38,8 @@ export const eventsData = [
   },
   {
     id: 2,
+    startDate: '20260524T083000Z',
+    endDate: '20260524T120000Z',
     title: {
       ca: 'Trobada Gegantera Comarcal del Bages-Berguedà',
       es: 'Encuentro Comarcal de Gigantes del Bages-Berguedà',
@@ -71,6 +75,8 @@ export const eventsData = [
   },
   {
     id: 3,
+    startDate: '20260628T170000Z',
+    endDate: '20260628T200000Z',
     title: {
       ca: 'Cercavila del Barri Major i Ballada de Borrell II i Letgarda',
       es: 'Pasacalles del Barrio Mayor y Baile de Borrell II y Letgarda',
@@ -106,6 +112,8 @@ export const eventsData = [
   },
   {
     id: 4,
+    startDate: '20260718T193000Z',
+    endDate: '20260718T220000Z',
     title: {
       ca: 'Nit Màgica i Representació a la Torre de la Minyona',
       es: 'Noche Mágica y Representación en la Torre de la Minyona',
@@ -141,6 +149,8 @@ export const eventsData = [
   },
   {
     id: 5,
+    startDate: '20261024',
+    endDate: '20261026',
     title: {
       ca: 'Sortida de Tardor a la Fira Medieval de Cardona',
       es: 'Salida de Otoño en la Feria Medieval de Cardona',
@@ -173,43 +183,5 @@ export const eventsData = [
       en: 'Participation in the medieval market and festivities of the ducal town with street dances and music.'
     },
     category: 'sortides'
-  },
-  {
-    id: 6,
-    title: {
-      ca: 'Test de Sortida Gegants',
-      es: 'Test de Sortida Gegants',
-      en: 'Giants Outing Test'
-    },
-    date: {
-      ca: '26 de Setembre de 2026',
-      es: '26 de Septiembre de 2026',
-      en: 'September 26, 2026'
-    },
-    time: {
-      ca: '13:00 h - 15:00 h',
-      es: '13:00 h - 15:00 h',
-      en: '1:00 PM - 3:00 PM'
-    },
-    location: {
-      ca: 'Cardona, 08261 Cardona, Barcelona, Espanya',
-      es: 'Cardona, 08261 Cardona, Barcelona, España',
-      en: 'Cardona, 08261 Cardona, Barcelona, Spain'
-    },
-    type: {
-      ca: 'Google Calendar en Viu',
-      es: 'Google Calendar en Vivo',
-      en: 'Live Google Calendar'
-    },
-    highlight: true,
-    description: {
-      ca: 'Sortida sincronitzada des del calendari oficial «Sortides Gegants Cardona».',
-      es: 'Salida sincronizada desde el calendario oficial «Sortides Gegants Cardona».',
-      en: 'Outing synchronized from the official «Sortides Gegants Cardona» calendar.'
-    },
-    category: 'sortides',
-    startDate: '20260926T110000Z',
-    endDate: '20260926T130000Z',
-    isFromGoogle: true
   }
 ];

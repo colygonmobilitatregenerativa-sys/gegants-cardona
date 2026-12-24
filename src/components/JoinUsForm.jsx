@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Send, CheckCircle, HeartHandshake, Mail, MapPin } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { COLLA_EMAIL, COLLA_WHATSAPP_PHONE } from '../config/contacte';
+
+const ROLS = { portador: 'roleCarrier', capgrossos: 'roleNans', music: 'roleMusician', acompanyament: 'roleSupport', intercanvi: 'roleExchange', contractacio: 'roleBooking' };
 
 export default function JoinUsForm() {
   const { t, lang } = useLanguage();
@@ -25,7 +28,20 @@ export default function JoinUsForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) return;
+    // La web no té servidor de correu: el missatge surt des del WhatsApp o el correu de qui escriu
+    const { name, email, phone, role, message } = formData;
+    const text = [
+      `${t('contact', 'formTitle')} · ${t('contact', ROLS[role])}\n`,
+      `${t('contact', 'name')}: ${name.trim()}`,
+      email.trim() && `${t('contact', 'email')}: ${email.trim()}`,
+      phone.trim() && `${t('contact', 'phone')}: ${phone.trim()}`,
+      message.trim() && `\n${message.trim()}`,
+    ].filter(Boolean).join('\n');
+    if (e.nativeEvent.submitter?.value === 'correu') {
+      window.location.href = `mailto:${COLLA_EMAIL}?subject=${encodeURIComponent(`${t('contact', ROLS[role])} - ${name.trim()}`)}&body=${encodeURIComponent(text)}`;
+    } else {
+      window.open(`https://wa.me/${COLLA_WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
     setSubmitted(true);
   };
 
@@ -85,7 +101,7 @@ export default function JoinUsForm() {
                   <h4 className="font-bold text-cardona-burgundyDark text-sm">
                     {t('contact', 'emailTitle')}
                   </h4>
-                  <p className="text-xs text-gray-500">gegantscardona@culturapopular.cat</p>
+                  <a href={`mailto:${COLLA_EMAIL}`} className="text-xs text-gray-500 underline break-all">{COLLA_EMAIL}</a>
                 </div>
               </div>
             </div>
@@ -102,10 +118,7 @@ export default function JoinUsForm() {
                   {t('contact', 'success')}
                 </h3>
                 <button
-                  onClick={() => {
-                    setSubmitted(false);
-                    setFormData({ name: '', email: '', phone: '', role: 'portador', message: '' });
-                  }}
+                  onClick={() => setSubmitted(false)}
                   className="mt-4 px-6 py-2.5 rounded-full bg-cardona-burgundy text-white text-xs font-bold uppercase tracking-wider hover:bg-cardona-burgundyDark transition-all"
                 >
                   {lang === 'es' ? 'Volver a enviar' : lang === 'en' ? 'Send another response' : 'Tornar a enviar'}
@@ -128,10 +141,10 @@ export default function JoinUsForm() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform1" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'name')} *
                     </label>
-                    <input
+                    <input id="campo-joinusform1"
                       type="text"
                       required
                       placeholder={lang === 'en' ? 'e.g. John Smith' : lang === 'es' ? 'Ej. Juan Soler' : 'Ex. Jordi Soler'}
@@ -141,10 +154,10 @@ export default function JoinUsForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform2" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'email')} *
                     </label>
-                    <input
+                    <input id="campo-joinusform2"
                       type="email"
                       required
                       placeholder={t('contact', 'emailPlaceholder')}
@@ -157,10 +170,10 @@ export default function JoinUsForm() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform3" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'phone')}
                     </label>
-                    <input
+                    <input id="campo-joinusform3"
                       type="tel"
                       placeholder={t('contact', 'phonePlaceholder')}
                       value={formData.phone}
@@ -169,10 +182,10 @@ export default function JoinUsForm() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                    <label htmlFor="campo-joinusform4" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       {t('contact', 'role')}
                     </label>
-                    <select
+                    <select id="campo-joinusform4"
                       value={formData.role}
                       onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-cardona-burgundy focus:border-transparent text-sm bg-white"
@@ -188,10 +201,10 @@ export default function JoinUsForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
+                  <label htmlFor="campo-joinusform5" className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                     {t('contact', 'message')}
                   </label>
-                  <textarea
+                  <textarea id="campo-joinusform5"
                     rows={4}
                     placeholder={
                       lang === 'es'
@@ -208,10 +221,21 @@ export default function JoinUsForm() {
 
                 <button
                   type="submit"
+                  name="via"
+                  value="whatsapp"
                   className="w-full py-4 px-6 rounded-full bg-cardona-burgundy hover:bg-cardona-burgundyDark text-white font-bold text-sm uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 transform hover:-translate-y-0.5"
                 >
                   <Send className="w-4 h-4 text-cardona-gold" />
-                  <span>{t('contact', 'send')}</span>
+                  <span>{t('contact', 'sendWhatsApp')}</span>
+                </button>
+                <button
+                  type="submit"
+                  name="via"
+                  value="correu"
+                  className="w-full py-3.5 px-6 rounded-full bg-white border-2 border-cardona-burgundy text-cardona-burgundy hover:bg-cardona-sand font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>{t('contact', 'sendEmail')}</span>
                 </button>
               </form>
             )}

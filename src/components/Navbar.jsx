@@ -48,7 +48,7 @@ export default function Navbar() {
           <a href="#inici" className="flex items-center gap-2 sm:gap-3 group min-w-0 max-w-[60%] sm:max-w-none">
             <div className="w-8 h-10 sm:w-9 sm:h-12 flex items-center justify-center transform group-hover:scale-110 transition-transform shrink-0 drop-shadow-md">
               <img
-                src="./images/escut-cardona.png"
+                src="./images/escut-256.webp"
                 alt="Escut de Cardona"
                 className="w-full h-full object-contain"
               />

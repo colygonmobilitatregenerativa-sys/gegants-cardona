@@ -17,7 +17,7 @@ Aplicació web moderna desenvolupada amb **React**, **Vite** i **Tailwind CSS** 
 - **Història i Llegenda**: Cronologia des de la Carta de Poblament del 986 fins avui, juntament amb la llegenda de la Torre de la Minyona del Castell de Cardona.
 - **Calendari d'Actuacions**: Agenda de sortides, trobades i la gran Festa Major de Cardona (setembre).
 - **Galeria Multimèdia**: Imatges amb visualitzador en pantalla completa (lightbox).
-- **Uneix-te a la Colla & Contacte**: Formulari interactiu per a nous portadors, músics (gralles/timbals) o sol·licituds per a trobades.
+- **Uneix-te a la Colla & Contacte**: Formulari que prepara el missatge i l'envia pel WhatsApp o el correu de qui escriu, per a nous portadors, músics (gralles/timbals) o sol·licituds per a trobades.
 
 ---
 
@@ -46,6 +46,14 @@ Per obrir i treballar a la web al teu ordinador:
    ```powershell
    npm.cmd run preview
    ```
+
+---
+
+5. **Comprovar-ho tot**: `npm test`
+
+### Calendari de sortides
+
+La Colla només ha de crear les sortides al seu Google Calendar: la web les llegeix (a Vercel, amb `api/calendari.js`), ensenya primer les que han de venir i passa les antigues a «Què hem fet últimament». Els actes que comencen per «Test» o «Prova» no surten. Les dates de la Festa Major es calculen soles (segon dissabte de setembre). El telèfon i el correu de contacte són a `src/config/contacte.js`.
 
 ---
 

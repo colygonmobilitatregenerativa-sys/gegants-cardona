@@ -18,7 +18,7 @@ export default function Footer() {
             <div className="flex items-center gap-3">
               <div className="w-9 h-12 flex items-center justify-center shrink-0 drop-shadow-md">
                 <img
-                  src="./images/escut-cardona.png"
+                  src="./images/escut-256.webp"
                   alt="Escut de Cardona"
                   className="w-full h-full object-contain"
                 />

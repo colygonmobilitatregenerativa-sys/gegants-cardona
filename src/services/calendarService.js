@@ -1,5 +1,6 @@
-import { CALENDAR_CONFIG } from '../config/calendarConfig';
-import { eventsData } from '../data/events';
+import { CALENDAR_CONFIG } from '../config/calendarConfig.js';
+import { icalUrl } from '../config/calendarId.js';
+import { eventsData } from '../data/events.js';
 
 /**
  * Neteja i desempaqueta cadenes de text iCalendar (RFC 5545)
@@ -19,26 +20,55 @@ function cleanIcsText(str) {
  */
 function parseIcsDate(dateStr) {
   if (!dateStr) return null;
-  // Extreure només la part de la data/hora ignorant paràmetres com TZID=...:20260912T100000
   const cleanStr = dateStr.includes(':') ? dateStr.split(':').pop() : dateStr;
-  
-  if (cleanStr.length === 8) {
-    // Data completa: YYYYMMDD
-    const y = parseInt(cleanStr.substring(0, 4), 10);
-    const m = parseInt(cleanStr.substring(4, 6), 10) - 1;
-    const d = parseInt(cleanStr.substring(6, 8), 10);
-    return new Date(y, m, d);
-  }
 
-  // Format YYYYMMDDTHHMMSS o amb Z
-  const match = cleanStr.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z?$/);
+  const dia = cleanStr.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (dia) return horaDeCardona(+dia[1], +dia[2], +dia[3]);
+
+  const match = cleanStr.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/);
   if (match) {
-    const [, y, m, d, hh, mm, ss] = match;
-    return new Date(Date.UTC(y, m - 1, d, hh, mm, ss));
+    const [y, m, d, hh, mm] = match.slice(1, 6).map(Number);
+    return match[7] ? new Date(Date.UTC(y, m - 1, d, hh, mm)) : horaDeCardona(y, m, d, hh, mm);
   }
 
   const parsed = new Date(cleanStr);
   return isNaN(parsed.getTime()) ? null : parsed;
+}
+
+const ZONA = 'Europe/Madrid';
+
+/** Instant que correspon a una hora de rellotge de Cardona, sigui on sigui qui mira la web. */
+function horaDeCardona(y, m, d, hh = 0, mm = 0) {
+  const utc = Date.UTC(y, m - 1, d, hh, mm);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ZONA, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(utc).map((x) => [x.type, +x.value]));
+  return new Date(2 * utc - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute));
+}
+
+const horaCurta = (date) => date.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: ZONA });
+
+/** Quan s'acaba un acte (si no ho diu, al cap de quatre hores). */
+export function finalDe(evt) {
+  const fi = parseIcsDate(evt.endDate) || parseIcsDate(evt.startDate);
+  return fi ? fi.getTime() + (evt.endDate ? 0 : 4 * 3600000) : Infinity;
+}
+const inici = (evt) => parseIcsDate(evt.startDate)?.getTime() ?? Infinity;
+
+/** Separa el que ha de venir (el més proper primer) del que ja ha passat (el més recent primer). */
+export function separa(events, ara = Date.now()) {
+  const bons = events.filter((e) => !/^\s*(test|prova)\b/i.test(e.title.ca));
+  return {
+    propers: bons.filter((e) => finalDe(e) >= ara).sort((x, y) => inici(x) - inici(y)),
+    passats: bons.filter((e) => finalDe(e) < ara).sort((x, y) => inici(y) - inici(x)),
+  };
+}
+
+/** La Festa Major: del segon dissabte de setembre al dimarts. */
+export function properaFestaMajor(ara = Date.now()) {
+  for (let any = new Date(ara).getUTCFullYear(); ; any++) {
+    const dissabte = 14 - new Date(Date.UTC(any, 8, 1)).getUTCDay();
+    const evt = { any, dies: `${dissabte}-${dissabte + 3}`, startDate: `${any}09${String(dissabte).padStart(2, '0')}T100000Z`, endDate: `${any}09${dissabte + 3}T220000Z` };
+    if (finalDe(evt) >= ara) return evt;
+  }
 }
 
 /**
@@ -87,12 +117,12 @@ function formatEventDateTime(startDate, endDate) {
     };
   }
 
-  const hasTime = startDate.getHours() !== 0 || startDate.getMinutes() !== 0;
+  const hasTime = horaCurta(startDate) !== '00:00';
 
   // Format de la data en els 3 idiomes
-  const dateCa = startDate.toLocaleDateString('ca-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-  const dateEs = startDate.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-  const dateEn = startDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dateCa = startDate.toLocaleDateString('ca-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA });
+  const dateEs = startDate.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA });
+  const dateEn = startDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONA });
 
   // Format de l'hora
   let timeCa = 'Tot el dia';
@@ -100,10 +130,10 @@ function formatEventDateTime(startDate, endDate) {
   let timeEn = 'All day';
 
   if (hasTime) {
-    const timeStr = startDate.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = horaCurta(startDate);
     timeCa = `${timeStr} h`;
     timeEs = `${timeStr} h`;
-    timeEn = startDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    timeEn = startDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: ZONA });
   }
 
   return {
@@ -115,7 +145,7 @@ function formatEventDateTime(startDate, endDate) {
 /**
  * Parser lleuger de fitxers iCalendar .ics natius de Google Calendar
  */
-function parseIcsFeed(icsText) {
+export function parseIcsFeed(icsText) {
   if (!icsText || !icsText.includes('BEGIN:VEVENT')) {
     return [];
   }
@@ -201,8 +231,8 @@ async function fetchViaGoogleApi(calendarId, apiKey) {
   return data.items.map((item, index) => {
     const startStr = item.start?.dateTime || item.start?.date;
     const endStr = item.end?.dateTime || item.end?.date;
-    const startDate = startStr ? new Date(startStr) : null;
-    const endDate = endStr ? new Date(endStr) : null;
+    const startDate = startStr ? parseIcsDate(startStr.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1$2$3')) : null;
+    const endDate = endStr ? parseIcsDate(endStr.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1$2$3')) : null;
 
     const { date, time } = formatEventDateTime(startDate, endDate);
     const titleStr = item.summary || 'Sortida Gegantera';
@@ -232,65 +262,27 @@ async function fetchViaGoogleApi(calendarId, apiKey) {
  * Consulta els esdeveniments de Google Calendar mitjançant el canal públic .ics
  */
 async function fetchViaPublicIcs(calendarId) {
-  const icalUrl = `https://calendar.google.com/calendar/ical/${encodeURIComponent(calendarId)}/public/basic.ics`;
-  // Proxy CORS públic segur per llegir el fitxer .ics des del navegador
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(icalUrl)}`;
-
-  const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(6000) });
-  if (!res.ok) throw new Error(`iCal proxy returned ${res.status}`);
-  const icsText = await res.text();
-
-  return parseIcsFeed(icsText);
+  // A Vercel, la nostra funció; a GitHub Pages no n'hi ha i cal l'intermediari públic
+  const adreces = ['/api/calendari', `https://api.allorigins.win/raw?url=${encodeURIComponent(icalUrl(calendarId))}`];
+  for (const adreca of adreces) {
+    const text = await fetch(adreca, { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.text() : ''), () => '');
+    if (text.includes('BEGIN:VCALENDAR')) return parseIcsFeed(text);
+  }
+  throw new Error('No s\'ha pogut llegir el calendari');
 }
 
 /**
  * Funció principal exportada: Carrega el calendari en temps real o aplica fallback
  */
 export async function loadCalendarEvents() {
-  if (!CALENDAR_CONFIG.syncEnabled || !CALENDAR_CONFIG.calendarId) {
-    return {
-      events: eventsData,
-      isLive: false,
-      source: 'local'
-    };
-  }
-
+  if (!CALENDAR_CONFIG.syncEnabled || !CALENDAR_CONFIG.calendarId) return { events: eventsData, isLive: false };
   try {
-    let liveEvents = [];
-
-    // 1. Provar amb Google API si hi ha clau configurada
-    if (CALENDAR_CONFIG.apiKey) {
-      liveEvents = await fetchViaGoogleApi(CALENDAR_CONFIG.calendarId, CALENDAR_CONFIG.apiKey);
-    } else {
-      // 2. Provar amb canal iCal públic
-      liveEvents = await fetchViaPublicIcs(CALENDAR_CONFIG.calendarId);
-    }
-
-    // Si ha retornat esdeveniments vàlids, els fem servir
-    if (liveEvents && liveEvents.length > 0) {
-      return {
-        events: liveEvents,
-        isLive: true,
-        source: 'google',
-        calendarId: CALENDAR_CONFIG.calendarId
-      };
-    }
-
-    // Si el calendari és buit o encara no té sortides creades, fem servir les de reserva
-    return {
-      events: eventsData,
-      isLive: false,
-      source: 'fallback_empty',
-      calendarId: CALENDAR_CONFIG.calendarId
-    };
-  } catch (error) {
-    // Si no és públic encara o no hi ha connexió, retornem amb seguretat les dades locals
-    return {
-      events: eventsData,
-      isLive: false,
-      source: 'fallback_error',
-      calendarId: CALENDAR_CONFIG.calendarId,
-      errorMessage: error.message
-    };
+    const live = CALENDAR_CONFIG.apiKey
+      ? await fetchViaGoogleApi(CALENDAR_CONFIG.calendarId, CALENDAR_CONFIG.apiKey)
+      : await fetchViaPublicIcs(CALENDAR_CONFIG.calendarId);
+    return { events: [...live, ...eventsData], isLive: true };
+  } catch {
+    // Sense connexió o amb el calendari tancat, queden els actes que porta la web
+    return { events: eventsData, isLive: false };
   }
 }

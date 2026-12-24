@@ -82,7 +82,7 @@ export default function HistoryTimeline() {
           <div 
             className="absolute inset-0 bg-cover bg-center opacity-15 mix-blend-luminosity"
             style={{
-              backgroundImage: `url('https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=1600&q=80')`
+              backgroundImage: `url('./images/castell-cardona-hero.jpg')`
             }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-cardona-burgundyDark via-cardona-burgundyDark/95 to-cardona-burgundyDark" />
